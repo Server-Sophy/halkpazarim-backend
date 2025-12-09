@@ -1,87 +1,102 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from '@prisma/client';
+
 const prisma = new PrismaClient();
 
-const PRODUCTS = [
+const sellersData = [
   {
-    id: "kars-gravyeri",
-    title: "Kars Gravyeri (1kg)",
-    subtitle: "Satıcı: Ali Amca'nın Çiftliği",
-    price: 350,
-    image: "/images/kars-gravyeri-kart.jpg",
-    category: "yoresel",
+    displayName: 'Anadolu Yöresel Lezzetler',
+    slug: 'anadolu-yoresel',
+    bio: 'Türkiye’nin farklı bölgelerinden seçilmiş yöresel lezzetler.',
+    city: 'Ankara',
+    category: 'yoresel',
+    logoUrl: '/images/shops/anadolu-yoresel/logo.jpg',
+    bannerUrl: '/images/shops/anadolu-yoresel/banner.jpg',
+    user: {
+      create: {
+        email: 'anadolu-yoresel@demo.local',
+        password: 'demo123',
+        role: 'SELLER',
+      },
+    },
+    products: {
+      create: [
+        {
+          title: 'Erzincan Tulum Peyniri',
+          subtitle: '1 kg',
+          description: 'Geleneksel yöntemlerle üretilmiş Erzincan tulum peyniri.',
+          price: 350,
+          image: '/images/shops/anadolu-yoresel/products/erzincan-tulum.jpg',
+          images: ['/images/shops/anadolu-yoresel/products/erzincan-tulum.jpg'],
+          category: 'yoresel',
+          stock: 20,
+        },
+        {
+          title: 'Trabzon Tereyağı',
+          subtitle: '1 kg',
+          description: 'Karadeniz yaylalarından doğal tereyağı.',
+          price: 320,
+          image: '/images/shops/anadolu-yoresel/products/trabzon-tereyagi.jpg',
+          images: ['/images/shops/anadolu-yoresel/products/trabzon-tereyagi.jpg'],
+          category: 'yoresel',
+          stock: 15,
+        },
+      ],
+    },
   },
   {
-    id: "cilek-receli",
-    title: "Organik Çilek Reçeli",
-    subtitle: "Satıcı: Ayşe'nin Mutfağı",
-    price: 90,
-    image: "/images/cilek-receli-kart.jpg",
-    category: "yoresel",
-  },
-  {
-    id: "zeytinyagi",
-    title: "Taş Baskı Zeytinyağı",
-    subtitle: "Satıcı: Ege Köy Kooperatifi",
-    price: 220,
-    image: "/images/zeytinyagi-kart.jpg",
-    category: "yoresel",
-  },
-  {
-    id: "tulum",
-    title: "Erzincan Tulum Peyniri",
-    subtitle: "Satıcı: Yayla Bakkaliyesi",
-    price: 280,
-    image: "/images/tulum-peyniri-kart.jpg",
-    category: "yoresel",
-  },
-  {
-    id: "seramik-fincan",
-    title: "El Yapımı Seramik Fincan",
-    subtitle: "Tasarımcı: Zeynep'in Atölyesi",
-    price: 180,
-    image: "/images/seramik.jpg",
-    category: "atolye",
-  },
-  {
-    id: "deri-kilif",
-    title: "El İşçiliği Deri Kılıf",
-    subtitle: "Tasarımcı: Mert's Design",
-    price: 250,
-    image: "/images/deri-kilif-kart.jpg",
-    category: "atolye",
-  },
-  {
-    id: "makrome",
-    title: "Makrome Duvar Süsü",
-    subtitle: "Tasarımcı: Hayal Atölyesi",
-    price: 150,
-    image: "/images/makrome-sus-kart.jpg",
-    category: "atolye",
+    displayName: 'Ege Zanaat Atölyesi',
+    slug: 'ege-zanaat-atolyesi',
+    bio: 'El yapımı seramik ve dekoratif ürünler.',
+    city: 'İzmir',
+    category: 'atolye',
+    logoUrl: '/images/shops/ege-zanaat-atolyesi/logo.jpg',
+    bannerUrl: '/images/shops/ege-zanaat-atolyesi/banner.jpg',
+    user: {
+      create: {
+        email: 'ege-zanaat-atolyesi@demo.local',
+        password: 'demo123',
+        role: 'SELLER',
+      },
+    },
+    products: {
+      create: [
+        {
+          title: 'El Yapımı Seramik Fincan',
+          subtitle: 'Tekli',
+          description: 'Tamamen el yapımı, sırlı seramik fincan.',
+          price: 180,
+          image: '/images/shops/ege-zanaat-atolyesi/products/seramik-fincan.jpg',
+          images: ['/images/shops/ege-zanaat-atolyesi/products/seramik-fincan.jpg'],
+          category: 'atolye',
+          stock: 30,
+        },
+        {
+          title: 'Dekoratif Vazo',
+          subtitle: 'Orta boy',
+          description: 'Evinize şıklık katacak el yapımı seramik vazo.',
+          price: 250,
+          image: '/images/shops/ege-zanaat-atolyesi/products/dekoratif-vazo.jpg',
+          images: ['/images/shops/ege-zanaat-atolyesi/products/dekoratif-vazo.jpg'],
+          category: 'atolye',
+          stock: 10,
+        },
+      ],
+    },
   },
 ];
 
 async function main() {
-  for (const p of PRODUCTS) {
-    await prisma.product.upsert({
-      where: { id: p.id },
-      update: {
-        title: p.title,
-        subtitle: p.subtitle ?? null,
-        price: p.price,
-        image: p.image,
-        category: p.category,
-      },
-      create: {
-        id: p.id,
-        title: p.title,
-        subtitle: p.subtitle ?? null,
-        price: p.price,
-        image: p.image,
-        category: p.category,
-      },
-    });
+  await prisma.orderItem.deleteMany();
+  await prisma.order.deleteMany();
+  await prisma.product.deleteMany();
+  await prisma.seller.deleteMany();
+  await prisma.user.deleteMany();
+
+  for (const sellerData of sellersData) {
+    await prisma.seller.create({ data: sellerData });
   }
-  console.log("Seed completed");
+
+  console.log('Seed completed');
 }
 
 main()

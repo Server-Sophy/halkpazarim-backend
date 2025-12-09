@@ -23,7 +23,7 @@ model User {
   email     String   @unique
   password  String
   role      Role     @default(CUSTOMER)
-  seller    Seller?
+  seller    Seller?         // BURASI OPTIONAL OLMALI
   orders    Order[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -31,32 +31,61 @@ model User {
 
 model Seller {
   id          String    @id @default(cuid())
-  userId      String    @unique
-  user        User      @relation(fields: [userId], references: [id])
+
+  // Satıcının sisteme bağlı bir kullanıcısı olabilir ama şart değil
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id])
+
   displayName String
-  bio         String?
+  slug        String    @unique        // URL: /satici/<slug>
+  bio         String
+  city        String                   // Örn: "Erzurum"
+  category    Category                  // yoresel | atolye
+  logoUrl     String                   // /images/shops/<slug>/logo.jpg
+  bannerUrl   String                   // /images/shops/<slug>/banner.jpg
+  isActive    Boolean   @default(true)
+
   products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }
 
 model Product {
-  id        String   @id
-  title     String
-  subtitle  String?
-  price     Int
-  image     String
-  category  Category
-  sellerId  String?
-  seller    Seller?  @relation(fields: [sellerId], references: [id])
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String       @id @default(cuid())
+  title       String
+  subtitle    String
+  description String               // ürün açıklaması
+  price       Int                   // şimdilik TL bazında
+  image       String                // ana görsel
+  images      String[]              // ekstra görseller
+  category    Category
+  stock       Int          @default(0)
+  sellerId    String
+  seller      Seller      @relation(fields: [sellerId], references: [id])
+  isActive    Boolean      @default(true)
+
+  orderItems  OrderItem[]           // OrderItem.product ilişkisi için karşı taraf
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
 }
 
 model Order {
   id        String      @id @default(cuid())
   userId    String
   user      User        @relation(fields: [userId], references: [id])
-  total     Int
-  status    String      @default("pending")
+  total          Int
+  status         String      @default("pending")
+
+  // Havale/EFT ve müşteri bilgileri
+  customerName    String
+  customerEmail   String
+  customerPhone   String
+  customerAddress String
+
+  paymentMethod   String      @default("havale")   // havale, eft, kart vs.
+  paymentStatus   String      @default("pending")  // pending, paid, cancelled vs.
+
   items     OrderItem[]
   createdAt DateTime    @default(now())
 }
@@ -65,7 +94,10 @@ model OrderItem {
   id        String   @id @default(cuid())
   orderId   String
   order     Order    @relation(fields: [orderId], references: [id])
+
   productId String
+  product   Product  @relation(fields: [productId], references: [id])
+
   title     String
   price     Int
   qty       Int
